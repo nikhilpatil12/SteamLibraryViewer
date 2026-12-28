@@ -1,7 +1,7 @@
 const express = require("express");
 var passport = require("passport");
 const SteamStrategy = require("passport-steam").Strategy;
-const expressSession = require("express-session");
+const cookieSession = require("cookie-session");
 const path = require("path");
 
 const app = express();
@@ -10,14 +10,33 @@ const secretKey = process.env.MY_SECRET_KEY;
 const apiKey = process.env.API_KEY;
 const apiUrl = process.env.API_URL;
 const appUrl = process.env.APP_URL;
-// Configure express-session
+// Vercel terminates HTTPS in front of the app; trust its forwarded protocol
+app.set("trust proxy", 1);
+
+// Keep the login in a signed cookie. Vercel runs several short-lived copies of
+// this API, so a login stored in one copy's memory is lost to the others.
 app.use(
-  expressSession({
-    secret: secretKey, // Use the generated secret key
-    resave: true,
-    saveUninitialized: true,
+  cookieSession({
+    name: "session",
+    keys: [secretKey],
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: Boolean(apiUrl && apiUrl.startsWith("https://")),
   })
 );
+
+// Passport calls these express-session methods, which cookie-session lacks
+app.use((req, res, next) => {
+  if (req.session && !req.session.regenerate) {
+    // Not enumerable, so an empty session still counts as empty
+    Object.defineProperties(req.session, {
+      regenerate: { value: (done) => done() },
+      save: { value: (done) => done() },
+    });
+  }
+  next();
+});
 
 const cors = require("cors");
 app.use(
@@ -42,7 +61,18 @@ passport.use(
 );
 
 passport.serializeUser((user, done) => {
-  done(null, user); // Serialize the user with their unique identifier (SteamID)
+  // Browsers limit cookies to 4 KB, so keep only what the website displays
+  const { id, displayName, photos, _json = {} } = user.userProfile;
+  const { realname, profileurl, loccountrycode } = _json;
+  done(null, {
+    steamId: user.steamId,
+    userProfile: {
+      id,
+      displayName,
+      photos,
+      _json: { realname, profileurl, loccountrycode },
+    },
+  });
 });
 
 passport.deserializeUser((user, done) => {
@@ -90,7 +120,12 @@ app.post("/logout", function (req, res, next) {
   });
 });
 
-const port = 3000;
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
+// Vercel imports the app; only listen when run directly with "node index.js".
+if (require.main === module) {
+  const port = 3000;
+  app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+  });
+}
+
+module.exports = app;

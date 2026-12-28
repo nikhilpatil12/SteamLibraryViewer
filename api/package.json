@@ -2,13 +2,17 @@
     "name": "steam-library-viewer",
     "version": "1.0.0",
     "description": "Steam Library Viewer",
-    "main": "server.js",
+    "main": "index.js",
     "dependencies": {
+        "cookie-session": "^2.1.1",
         "cors": "^2.8.5",
         "dotenv": "^16.3.1",
         "express": "^4.18.2",
-        "express-session": "^1.17.3",
         "passport": "^0.6.0",
         "passport-steam": "^1.0.18"
+    },
+    "scripts": {
+        "start": "node index.js",
+        "test": "node --test"
     }
 }
