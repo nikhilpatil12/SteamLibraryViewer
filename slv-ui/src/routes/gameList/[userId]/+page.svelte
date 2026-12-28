@@ -126,7 +126,7 @@
 				<Card class="hover:scale-95 duration-75" href="/gameStats/{userId}/{d.appid}">
 					<P size="lg">{d.name}</P>
 					<P size="sm" weight="thin">Total Playtime: {d.playtime_forever} minutes</P>
-					{#if d.playtime_forever != 0}
+					{#if d.playtime_forever != 0 && d.rtime_last_played}
 						<P size="sm" weight="thin">
 							Last played: {new Date(d.rtime_last_played * 1000).toLocaleString()}
 						</P>
