@@ -4,7 +4,7 @@
 	export let gameStatus = data.status;
 	export let gameId = data.gameid;
 	export let steamId = data.steamid;
-	import { Button } from 'flowbite-svelte';
+	import { Button, Card } from 'flowbite-svelte';
 	import { LinkOutline } from 'flowbite-svelte-icons';
 
 	let imageurl = `https://steamcdn-a.akamaihd.net/steam/apps/${gameId}/hero_capsule.jpg`;
@@ -89,5 +89,15 @@
 				</p>
 			</div>
 		</div>
+	{:else}
+		<Card class="rounded-lg shadow-lg p-8 dark:bg-gray-800">
+			<h1 class="text-2xl text-lime-800 dark:text-lime-400 font-extrabold text-center">
+				No stats available
+			</h1>
+			<p class="text-gray-700 dark:text-gray-200 mt-2 text-center">
+				The library may be private or not include this game, or Steam may not be responding.
+			</p>
+			<Button href="/" class="mt-6">Back to Home</Button>
+		</Card>
 	{/if}
 </section>

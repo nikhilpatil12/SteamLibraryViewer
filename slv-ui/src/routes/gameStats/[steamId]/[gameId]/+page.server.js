@@ -14,22 +14,23 @@ export async function load({ params }) {
 		}
 	);
 
-	const data = await res.json();
-	if (Object.keys(data).length != 0) {
-		var games = data.response.games;
-		var game = games.find((/** @type {{ appid: any; }} */ g) => g.appid == gameid);
-		console.log(game);
-		return {
-			gameid: gameid,
-			steamid: steamid,
-			data: game,
-			status: 200
-		};
-	} else
+	// Private libraries come back without a games list
+	const data = res.ok ? await res.json() : {};
+	const game = data.response?.games?.find(
+		(/** @type {{ appid: any; }} */ g) => g.appid == gameid
+	);
+	if (!game) {
 		return {
 			gameid: gameid,
 			steamid: steamid,
 			data: 'No Player Stats',
 			status: 404
 		};
+	}
+	return {
+		gameid: gameid,
+		steamid: steamid,
+		data: game,
+		status: 200
+	};
 }
