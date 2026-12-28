@@ -1,5 +1,6 @@
 <script>
 	import { afterNavigate } from '$app/navigation';
+	import { page as currentPage } from '$app/stores';
 	import { env } from '$env/dynamic/public';
 
 	const id = env.PUBLIC_GA_ID;
@@ -11,13 +12,15 @@
 		window.dataLayer.push(arguments);
 	}
 
-	afterNavigate(({ to }) => {
+	afterNavigate(() => {
 		if (!id) return;
 		const firstPage = !window.dataLayer;
 		window.dataLayer ??= [];
 
 		// Page addresses contain Steam IDs, so report the route pattern instead.
-		const page = location.origin + (to?.route.id ?? '/not-found');
+		// It comes from the page store because SvelteKit's navigation event has no
+		// route on the first load of a server-rendered page.
+		const page = location.origin + ($currentPage.route.id ?? '/not-found');
 		const cameFromHere = document.referrer.startsWith(location.origin);
 		const referrer = previousPage || (cameFromHere ? '' : document.referrer);
 		gtag('set', { page_location: page, page_referrer: referrer });
