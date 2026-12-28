@@ -5,11 +5,13 @@
 	import { Navbar, NavBrand, NavUl, NavLi, NavHamburger } from 'flowbite-svelte';
 	$: activeUrl = $page.url.pathname;
 	import { DarkMode } from 'flowbite-svelte';
+	import Analytics from '$lib/Analytics.svelte';
 </script>
 
 <svelte:head>
 	<title>Steam Library Viewer</title>
 </svelte:head>
+<Analytics />
 <section class="relative">
 	<Navbar class="fixed border px-5 py-2 rounded-lg bg-gray-300 z-50 rounded-none">
 		<NavBrand href="/">
