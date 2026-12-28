@@ -23,11 +23,13 @@
 		const page = location.origin + ($currentPage.route.id ?? '/not-found');
 		const cameFromHere = document.referrer.startsWith(location.origin);
 		const referrer = previousPage || (cameFromHere ? '' : document.referrer);
-		gtag('set', { page_location: page, page_referrer: referrer });
+		// Google's script also sets this ID up by itself and ignores send_page_view in
+		// 'config', so turn its automatic page view off here or first loads count twice.
+		gtag('set', { page_location: page, page_referrer: referrer, send_page_view: false });
 
 		if (firstPage) {
 			gtag('js', new Date());
-			gtag('config', id, { send_page_view: false });
+			gtag('config', id);
 			const script = document.createElement('script');
 			script.async = true;
 			script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
