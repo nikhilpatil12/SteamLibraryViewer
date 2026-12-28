@@ -1,5 +1,5 @@
 <script>
-	import { Button, Card, Gallery, P, Input, Dropdown, DropdownItem } from 'flowbite-svelte';
+	import { Button, Card, P, Input, Dropdown, DropdownItem } from 'flowbite-svelte';
 	import {
 		ArrowLeftOutline,
 		SearchOutline,
@@ -36,6 +36,7 @@
 		gameList = gameList.filter((/** @type {{ name: string; }} */ obj) =>
 			obj.name.toLowerCase().includes(searchText.toLowerCase())
 		);
+		applySorting();
 	};
 	var activeSorting = 0;
 	const sortByName = () => {
@@ -57,13 +58,8 @@
 		else
 			gameList = [...gameList].sort((a, b) => (a.rtime_last_played > b.rtime_last_played ? -1 : 1));
 	};
-	const toggleAscending = () => {
-		isAscending = !isAscending;
+	const applySorting = () => {
 		switch (activeSorting) {
-			case 0:
-				isAscending = true;
-				sortByName();
-				break;
 			case 1:
 				sortByName();
 				break;
@@ -74,6 +70,14 @@
 				sortByLastPlayed();
 				break;
 		}
+	};
+	const toggleAscending = () => {
+		isAscending = !isAscending;
+		if (activeSorting == 0) {
+			isAscending = true;
+			activeSorting = 1;
+		}
+		applySorting();
 	};
 </script>
 
@@ -117,10 +121,7 @@
 				</Dropdown>
 			</div>
 		</div>
-		<Gallery
-			class="gap-4 grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4"
-			items={gameList}
-		>
+		<div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 			{#each gameList as d}
 				<Card class="hover:scale-95 duration-75" href="/gameStats/{userId}/{d.appid}">
 					<P size="lg">{d.name}</P>
@@ -139,7 +140,7 @@
 					</div>
 				</Card>
 			{/each}
-		</Gallery>
+		</div>
 	</section>
 {:else}
 	<section class="bg-gray-100 rounded-md w-full h-full">
