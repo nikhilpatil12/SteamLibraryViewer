@@ -1,11 +1,10 @@
 <script>
-	import '../app.postcss';
-	import { page } from '$app/stores';
+	import '../app.css';
+	import { page } from '$app/state';
 	import { SvelteToast } from '@zerodevx/svelte-toast';
 	import { Navbar, NavBrand, NavUl, NavLi, NavHamburger } from 'flowbite-svelte';
-	$: activeUrl = $page.url.pathname;
 	import { DarkMode } from 'flowbite-svelte';
-	import Analytics from '$lib/Analytics.svelte';
+	import Analytics from '#lib/Analytics.svelte';
 </script>
 
 <svelte:head>
@@ -25,7 +24,7 @@
 			</span>
 		</NavBrand>
 		<NavUl
-			{activeUrl}
+			activeUrl={page.url.pathname}
 			activeClass="text-white bg-primary-700 md:bg-transparent md:text-primary-700 md:dark:text-white dark:bg-primary-700 md:dark:bg-transparent"
 		>
 			<NavLi href="/">Home</NavLi>

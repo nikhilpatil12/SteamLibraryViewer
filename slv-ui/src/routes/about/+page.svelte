@@ -1,7 +1,7 @@
 <script>
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_GA_ID } from '$app/env/public';
 	import { ChartMixedOutline, GridOutline, SearchOutline } from 'flowbite-svelte-icons';
-	import { setConsent } from '$lib/consent';
+	import { setConsent } from '#lib/consent.js';
 
 	export let appName = 'Steam Library Viewer';
 	export let appVersion = '1.0.3';
@@ -32,7 +32,7 @@
 		<h1 class="mb-4 text-4xl font-extrabold">{appName}</h1>
 		<p class="mb-6 text-lg">{description}</p>
 		<p>Version {appVersion} by {author}</p>
-		{#if env.PUBLIC_GA_ID}
+		{#if PUBLIC_GA_ID}
 			<button
 				type="button"
 				class="mt-2 px-3 py-3 text-sm underline"

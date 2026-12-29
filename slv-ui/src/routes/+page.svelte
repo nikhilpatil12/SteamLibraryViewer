@@ -1,7 +1,7 @@
 <script>
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import { Card, P, Heading, Helper, Input, Label, Hr } from 'flowbite-svelte';
-	import Button from '$lib/Button.svelte';
+	import Button from '#lib/Button.svelte';
 	import { onMount } from 'svelte';
 	let userId = '';
 	let userIdError = '';
