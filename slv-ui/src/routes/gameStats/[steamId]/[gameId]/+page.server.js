@@ -1,4 +1,4 @@
-import { API_KEY } from '$env/static/private';
+import { API_KEY } from '$app/env/private';
 export const ssr = false;
 export async function load({ params }) {
 	let gameid = params.gameId;

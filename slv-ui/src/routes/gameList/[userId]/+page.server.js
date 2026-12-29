@@ -1,4 +1,4 @@
-import { API_KEY } from '$env/static/private';
+import { API_KEY } from '$app/env/private';
 /**
  * @type {{ user: any; status: number; data: any; }}
  */

@@ -1,11 +1,11 @@
 <script>
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { page as currentPage } from '$app/stores';
-	import { env } from '$env/dynamic/public';
-	import { consent, setConsent } from '$lib/consent';
+	import { page as currentPage } from '$app/state';
+	import { PUBLIC_GA_ID } from '$app/env/public';
+	import { consent, setConsent } from '#lib/consent.js';
 
-	const id = env.PUBLIC_GA_ID;
+	const id = PUBLIC_GA_ID;
 	let previousPage = '';
 	let mounted = false;
 	onMount(() => (mounted = true));
@@ -23,9 +23,9 @@
 		window.dataLayer ??= [];
 
 		// Page addresses contain Steam IDs, so report the route pattern instead.
-		// It comes from the page store because SvelteKit's navigation event has no
+		// It comes from the page state because SvelteKit's navigation event has no
 		// route on the first load of a server-rendered page.
-		const page = location.origin + ($currentPage.route.id ?? '/not-found');
+		const page = location.origin + (currentPage.route.id ?? '/not-found');
 		const cameFromHere = document.referrer.startsWith(location.origin);
 		const referrer = previousPage || (cameFromHere ? '' : document.referrer);
 		// Google's script also sets this ID up by itself and ignores send_page_view in

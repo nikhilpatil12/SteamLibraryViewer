@@ -6,8 +6,8 @@
 	export let steamId = data.steamid;
 	import { Card } from 'flowbite-svelte';
 	import { LinkOutline } from 'flowbite-svelte-icons';
-	import Button from '$lib/Button.svelte';
-	import { formatDate, formatPlaytime } from '$lib/format';
+	import Button from '#lib/Button.svelte';
+	import { formatDate, formatPlaytime } from '#lib/format.js';
 
 	// Steam leaves these out for some accounts
 	const playtimes = [

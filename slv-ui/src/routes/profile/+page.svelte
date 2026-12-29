@@ -1,11 +1,11 @@
 <script>
 	import { onMount } from 'svelte';
 	import { Card, Avatar } from 'flowbite-svelte';
-	import Button from '$lib/Button.svelte';
+	import Button from '#lib/Button.svelte';
 	import clipboardCopy from 'clipboard-copy';
 	import { toast } from '@zerodevx/svelte-toast';
 	import { goto } from '$app/navigation';
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 
 	let isUserLoggedIn = false;
 	const copyProfileUrl = () => {
