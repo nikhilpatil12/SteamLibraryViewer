@@ -1,11 +1,14 @@
 <script>
-	import { Button, Card, P, Input, Dropdown, DropdownItem } from 'flowbite-svelte';
+	import { Card, P, Input, Dropdown, DropdownItem } from 'flowbite-svelte';
 	import {
 		ArrowLeftOutline,
 		SearchOutline,
 		ChevronDownOutline,
 		SortOutline
 	} from 'flowbite-svelte-icons';
+
+	import Button from '$lib/Button.svelte';
+	import { formatDate, formatPlaytime } from '$lib/format';
 
 	/**
 	 * @type {{
@@ -37,6 +40,10 @@
 			obj.name.toLowerCase().includes(searchText.toLowerCase())
 		);
 		applySorting();
+	};
+	const clearSearch = () => {
+		searchText = '';
+		searchGames();
 	};
 	var activeSorting = 0;
 	const sortByName = () => {
@@ -83,8 +90,8 @@
 
 {#if statusCode == 200}
 	<section>
-		<div class="flex flex-row">
-			<div class="pb-5 relative grow">
+		<div class="mb-5 flex flex-wrap gap-y-2">
+			<div class="relative min-w-0 grow basis-40">
 				<div
 					class="flex absolute inset-y-0 left-0 pt-3 pl-3 pointer-events-none text-black dark:text-white"
 				>
@@ -95,23 +102,25 @@
 					on:input={searchGames}
 					id="search-navbar"
 					class="pl-10 inset-y-0 items-center"
-					placeholder="Search for your games"
+					placeholder="Search games"
+					aria-label="Search games"
 				/>
 			</div>
-			<div class="pl-6">
+			<div class="pl-2 sm:pl-6">
 				<Button
 					pill={true}
 					on:click={toggleAscending}
 					outline={!isAscending}
 					class="!p-2"
 					size="xl"
+					aria-label={isAscending ? 'Sort descending' : 'Sort ascending'}
 				>
 					<SortOutline />
 				</Button>
 			</div>
 			<div class="pl-2 right-0">
-				<Button>
-					Sort By
+				<Button class="whitespace-nowrap">
+					Sort by
 					<ChevronDownOutline class="w-3 h-3 ml-2 text-white dark:text-white" />
 				</Button>
 				<Dropdown>
@@ -125,25 +134,34 @@
 			{#each gameList as d}
 				<Card class="hover:scale-95 duration-75" href="/gameStats/{userId}/{d.appid}">
 					<P size="lg">{d.name}</P>
-					<P size="sm" weight="thin">Total Playtime: {d.playtime_forever} minutes</P>
+					<P size="sm" weight="thin">Total Playtime: {formatPlaytime(d.playtime_forever)}</P>
 					{#if d.playtime_forever != 0 && d.rtime_last_played}
 						<P size="sm" weight="thin">
-							Last played: {new Date(d.rtime_last_played * 1000).toLocaleString()}
+							Last played: {formatDate(d.rtime_last_played)}
 						</P>
 					{/if}
 					<div class="inset-x-0 w-full h-full flex flex-col items-end pt-4">
 						<img
 							class="rounded-lg w-full"
-							alt="Steam Game Poster"
+							alt=""
+							loading="lazy"
+							width="231"
+							height="87"
 							src="https://steamcdn-a.akamaihd.net/steam/apps/{d.appid}/capsule_231x87.jpg"
 						/>
 					</div>
 				</Card>
 			{/each}
 		</div>
+		{#if gameList.length === 0}
+			<div class="py-16 text-center" role="status">
+				<p class="text-lg text-gray-900 dark:text-white">No games match “{searchText}”.</p>
+				<Button class="mt-4" on:click={clearSearch}>Clear search</Button>
+			</div>
+		{/if}
 	</section>
 {:else}
-	<section class="bg-gray-100 rounded-md w-full h-full">
+	<section class="flex min-h-[60vh] items-center justify-center">
 		<div>
 			<Card class="rounded-lg shadow-lg p-8 dark:bg-gray-800">
 				<div class="text-center">
@@ -152,6 +170,7 @@
 						class="w-24 h-24 text-red-600 mx-auto"
 						fill="none"
 						viewBox="0 0 24 24"
+						aria-hidden="true"
 						stroke="currentColor"
 					>
 						<path
@@ -161,14 +180,17 @@
 							d="M6 18L18 6M6 6l12 12"
 						/>
 					</svg>
-					<h1 class="text-4xl text-lime-800 font-extrabold mt-4">{errorMessage}</h1>
-					<p class="text-lime-600 mt-2">
-						Oops! The Steam ID you you entered is either invalid or is private.
+					<h1 class="text-2xl text-lime-800 dark:text-lime-400 font-extrabold mt-4">
+						{errorMessage}
+					</h1>
+					<p class="mt-2 text-gray-700 dark:text-gray-200">
+						Check that the Steam ID is right. If it’s your library, open Steam’s Privacy Settings
+						and set Game details to Public.
 					</p>
 				</div>
 				<Button
 					href="/"
-					class="bg-lime-600 mt-6 hover:scale-95 hover:bg-lime-700 font-semibold transition duration-200 ease-in-out"
+					class="mt-6 hover:scale-95 font-semibold transition duration-200 ease-in-out"
 				>
 					<ArrowLeftOutline class="m-2 w-3.5 h-3.5 ml-2 text-white" /> Back to Home
 				</Button>

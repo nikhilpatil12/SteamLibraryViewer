@@ -1,0 +1,7 @@
+# Library and stats pages belong to individual Steam users, so keep them out of search.
+User-agent: *
+Disallow: /gameList/
+Disallow: /gameStats/
+Disallow: /profile
+
+Sitemap: https://steamapp.nikpatil.com/sitemap.xml

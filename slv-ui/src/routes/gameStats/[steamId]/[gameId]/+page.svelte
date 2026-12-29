@@ -4,8 +4,18 @@
 	export let gameStatus = data.status;
 	export let gameId = data.gameid;
 	export let steamId = data.steamid;
-	import { Button, Card } from 'flowbite-svelte';
+	import { Card } from 'flowbite-svelte';
 	import { LinkOutline } from 'flowbite-svelte-icons';
+	import Button from '$lib/Button.svelte';
+	import { formatDate, formatPlaytime } from '$lib/format';
+
+	// Steam leaves these out for some accounts
+	const playtimes = [
+		['Playtime on Linux', gameStats.playtime_linux_forever],
+		['Playtime on MacOS', gameStats.playtime_mac_forever],
+		['Playtime on Windows', gameStats.playtime_windows_forever],
+		['Playtime Offline', gameStats.playtime_disconnected]
+	].filter(([, minutes]) => minutes != null);
 
 	let imageurl = `https://steamcdn-a.akamaihd.net/steam/apps/${gameId}/hero_capsule.jpg`;
 
@@ -15,20 +25,29 @@
 	}
 </script>
 
-<section>
+<section class="flex w-full justify-center px-4">
 	{#if gameStatus != 404}
-		<div class="dark:bg-gray-800 bg-gray-300 rounded-xl grid grid-cols-1 md:grid-cols-2 w-max">
-			<div class="p-8">
+		<div
+			class="dark:bg-gray-800 bg-gray-300 rounded-xl grid w-full max-w-md grid-cols-1 md:max-w-4xl md:grid-cols-2"
+		>
+			<div class="min-w-0 p-4 sm:p-8">
 				<div>
-					<img class="rounded-t-lg" src={imageurl} alt="product 1" on:error={handleImageError} />
+					<img
+						class="w-full rounded-t-lg"
+						src={imageurl}
+						alt="{gameStats.name} cover art"
+						on:error={handleImageError}
+					/>
 				</div>
 				<div class="py-2">
 					<div>
-						<h5 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-white py-2">
+						<h1
+							class="break-words text-xl font-semibold tracking-tight text-gray-900 dark:text-white py-2"
+						>
 							{gameStats.name}
-						</h5>
+						</h1>
 					</div>
-					<div class="flex justify-between items-center">
+					<div class="flex flex-wrap items-center justify-between gap-2">
 						<!-- <span class="text-3xl font-bold text-gray-900 dark:text-white">$599</span> -->
 						<Button
 							shadow
@@ -36,7 +55,7 @@
 							href={'https://store.steampowered.com/app/' + gameId}>View on Steam</Button
 						>
 						<Button
-							color="blue"
+							color="light"
 							shadow
 							class="hover:scale-95 duration-300"
 							href={`/gameList/${steamId}`}
@@ -46,41 +65,31 @@
 					</div>
 				</div>
 			</div>
-			<div class="p-8">
-				<p class="text-3xl font-semibold tracking-tight text-lime-700 dark:text-lime-400 py-2">
+			<div class="min-w-0 p-4 sm:p-8">
+				<h2 class="text-3xl font-semibold tracking-tight text-lime-800 dark:text-lime-400 py-2">
 					Game Stats
-				</p>
+				</h2>
 				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Total Playtime:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
-					{gameStats.playtime_forever} minutes
+				<p class="text-xl tracking-tight text-lime-800 dark:text-lime-500 pb-2">
+					{formatPlaytime(gameStats.playtime_forever)}
 				</p>
 				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Last Played:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
+				<p class="text-xl tracking-tight text-lime-800 dark:text-lime-500 pb-2">
 					{#if gameStats.rtime_last_played == null}
 						<!-- Steam doesn't share this date for every account -->
 						Unknown
 					{:else if gameStats.rtime_last_played == 0}
 						Never
 					{:else}
-						{new Date(gameStats.rtime_last_played * 1000).toLocaleString()}
+						{formatDate(gameStats.rtime_last_played, { dateStyle: 'medium', timeStyle: 'short' })}
 					{/if}
 				</p>
-				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Playtime on Linux:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
-					{gameStats.playtime_linux_forever} minutes
-				</p>
-				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Playtime on MacOS:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
-					{gameStats.playtime_mac_forever} minutes
-				</p>
-				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Playtime on Windows:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
-					{gameStats.playtime_windows_forever} minutes
-				</p>
-				<p class="text tracking-tight text-gray-900 dark:text-white pt-2">Playtime Offline:</p>
-				<p class="text-xl tracking-tight text-lime-700 dark:text-lime-500 pb-2">
-					{gameStats.playtime_disconnected} minutes
-				</p>
+				{#each playtimes as [label, minutes]}
+					<p class="text tracking-tight text-gray-900 dark:text-white pt-2">{label}:</p>
+					<p class="text-xl tracking-tight text-lime-800 dark:text-lime-500 pb-2">
+						{formatPlaytime(minutes)}
+					</p>
+				{/each}
 				<p class="text-xl tracking-tight text-gray-900 dark:text-white py-2">
 					{#if gameStats.has_community_visible_stats}
 						<Button
