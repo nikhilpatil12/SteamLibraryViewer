@@ -1,60 +1,62 @@
 <script>
+	import { env } from '$env/dynamic/public';
+	import { ChartMixedOutline, GridOutline, SearchOutline } from 'flowbite-svelte-icons';
+	import { setConsent } from '$lib/consent';
+
 	export let appName = 'Steam Library Viewer';
 	export let appVersion = '1.0.3';
-	export let description = 'Explore your Steam game library with ease.';
+	export let description = 'See the games and playtimes in any public Steam library.';
 	export let author = 'Nikhil Patil';
+
+	const features = [
+		{
+			icon: GridOutline,
+			title: 'Game library',
+			text: 'Every game in the library, with total playtime and the last played date.'
+		},
+		{
+			icon: SearchOutline,
+			title: 'Search and sort',
+			text: 'Find a game by name, or sort by name, playtime or last played.'
+		},
+		{
+			icon: ChartMixedOutline,
+			title: 'Game stats',
+			text: 'Playtime on Windows, macOS and Linux, when Steam shares it.'
+		}
+	];
 </script>
 
-<section class="bg-gray-100 rounded-md min-w-full min-h-full">
-	<section class="bg-gradient-to-r from-lime-500 to-lime-700 text-white py-16 text-center p-4">
-		<h1 class="text-4xl font-extrabold mb-4">{appName}</h1>
-		<p class="text-lg mb-6">{description}</p>
-		<p class="text-lg">Version: {appVersion}</p>
-		<p class="text-lg">By {author}</p>
-	</section>
+<section class="w-full self-start">
+	<div class="bg-primary-700 px-4 py-16 text-center text-white">
+		<h1 class="mb-4 text-4xl font-extrabold">{appName}</h1>
+		<p class="mb-6 text-lg">{description}</p>
+		<p>Version {appVersion} by {author}</p>
+		{#if env.PUBLIC_GA_ID}
+			<button
+				type="button"
+				class="mt-2 px-3 py-3 text-sm underline"
+				on:click={() => setConsent('')}
+			>
+				Cookie settings
+			</button>
+		{/if}
+	</div>
 
-	<section class="dark:bg-gray-400 bg-white py-12 drop-shadow-2xl">
-		<div class="container place-content-center mx-auto text-center">
-			<h2 class="dark:text-white text-2xl font-semibold mb-8">Key Features</h2>
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 m-4">
-				<div class="p-6 rounded-lg shadow-lg bg-green-100">
-					<span class="animated-icon text-5xl text-green-600">🎮</span>
-					<h3 class="text-xl font-semibold mb-2">Game Library</h3>
-					<p>Explore your entire Steam game library at a glance.</p>
+	<div class="container mx-auto px-4 py-12">
+		<h2 class="mb-6 text-2xl font-semibold text-gray-900 dark:text-white">What you can do</h2>
+		<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+			{#each features as { icon, title, text }}
+				<div class="rounded-lg bg-white p-6 shadow-md dark:bg-gray-800">
+					<svelte:component
+						this={icon}
+						class="h-8 w-8 text-primary-700 dark:text-primary-400"
+						aria-hidden="true"
+					/>
+					<h3 class="mb-2 mt-3 text-xl font-semibold text-gray-900 dark:text-white">{title}</h3>
+					<p class="text-gray-700 dark:text-gray-200">{text}</p>
 				</div>
-				<div class="p-6 rounded-lg shadow-lg bg-yellow-100">
-					<span class="animated-icon text-5xl text-yellow-600">🔍</span>
-					<h3 class="text-xl font-semibold mb-2">Search & Filter</h3>
-					<p>Effortlessly search for games and apply filters.</p>
-				</div>
-				<div class="p-6 rounded-lg shadow-lg bg-pink-100">
-					<span class="animated-icon text-5xl text-pink-600">🕹️</span>
-					<h3 class="text-xl font-semibold mb-2">Game Details</h3>
-					<p>Discover game stats, and more.</p>
-				</div>
-			</div>
+			{/each}
 		</div>
-	</section>
+	</div>
 </section>
-
-<style>
-	.animated-icon {
-		animation: bounce 2s infinite;
-	}
-
-	@keyframes bounce {
-		0%,
-		20%,
-		50%,
-		80%,
-		100% {
-			transform: translateY(0);
-		}
-		40% {
-			transform: translateY(-10px);
-		}
-		60% {
-			transform: translateY(-5px);
-		}
-	}
-</style>

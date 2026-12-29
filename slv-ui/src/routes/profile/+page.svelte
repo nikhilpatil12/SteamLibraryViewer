@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
-	import { Card, Avatar, Button } from 'flowbite-svelte';
+	import { Card, Avatar } from 'flowbite-svelte';
+	import Button from '$lib/Button.svelte';
 	import clipboardCopy from 'clipboard-copy';
 	import { toast } from '@zerodevx/svelte-toast';
 	import { goto } from '$app/navigation';
@@ -83,7 +84,7 @@
 						<Button on:click={logoutUser} color="red" class="dark:text-white">Logout</Button>
 					</div>
 					<div class="flex space-x-3 w-max mt-4 lg:mt-6">
-						<Button color="blue" href="/gameList/{userData.id}" class="dark:text-white">
+						<Button color="light" href="/gameList/{userData.id}" class="dark:text-white">
 							View Library
 						</Button>
 					</div>
